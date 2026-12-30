@@ -50,7 +50,14 @@ class Chip8:
             x = opcode & 0x0F00
             kk = opcode & 0x00FF
             self.V[x] = kk
-        
+        elif (opcode & 0xF000) == 0x7000:
+            x = opcode & 0x0F00
+            kk = opcode & 0x00FF
+            self.V[x] += kk
+        elif (opcode & 0xF000) == 0x8000:
+            x = opcode & 0x0F00
+            y = opcode & 0x00F0
+            self.V[x] = self.V[y]
 
 def main():
     chip8 = Chip8()
