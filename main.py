@@ -4,16 +4,43 @@ class Chip8:
         self.pc = 0
         self.sp = 0
         self.stack = [0] * 16
+        self.V = [0] * 16
 
     def decode(self, opcode):
-        match opcode:
-            case 0x00E0:
-                for y in range(32):
-                    for x in range(64):
-                        self.screen[y][x] = 0
-            case 0x00EE:
-                self.pc = self.stack[self.sp]
-                self.sp -= 1
+        # match opcode:
+        #     case 0x00E0:
+        #         for y in range(32):
+        #             for x in range(64):
+        #                 self.screen[y][x] = 0
+        #     case 0x00EE:
+        #         self.pc = self.stack[self.sp]
+        #         self.sp -= 1
+        #     case 1 << address:
+        #         self.pc = address
+        if opcode & 0xFFFF == 0x00E0:
+            for y in range(32):
+                for x in range(64):
+                    self.screen[y][x] = 0
+        elif opcode & 0xFFFF == 0x00EE:
+            self.pc = self.stack[self.sp]
+            self.sp -= 1
+        elif (opcode & 0xF000) == 0x1000:
+            address = opcode & 0x0FFF
+            self.pc = address
+        elif (opcode & 0xF000) == 0x2000:
+            self.sp += 1
+            self.stack[self.sp] = self.pc
+            self.pc = opcode & 0x0FFF
+        elif (opcode & 0xF000) == 0x3000:
+            x = (opcode & 0x0F00) >> 8
+            nn = opcode & 0x00FF
+            if self.V[x] == nn:
+                self.pc += 2
+        elif (opcode & 0xF000) == 0x3000:
+            x = (opcode & 0x0F00) >> 8
+            nn = opcode & 0x00FF
+            if self.V[x] != nn:
+                self.pc += 2
 
 def main():
     chip8 = Chip8()
