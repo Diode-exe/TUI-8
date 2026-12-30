@@ -42,13 +42,13 @@ class Chip8:
             if self.V[x] != nn:
                 self.pc += 2
         elif (opcode & 0xF00F) == 0x5000:
-            x = (opcode & 0x0F00)
-            y = (opcode & 0x00F0)
+            x = opcode & 0x0F00
+            y = opcode & 0x00F0
             if self.V[x] == self.V[y]:
                 self.pc += 2
         elif (opcode & 0xF000) == 0x6000:
-            x = (opcode & 0x0F00)
-            kk = (opcode & 0x00FF)
+            x = opcode & 0x0F00
+            kk = opcode & 0x00FF
             self.V[x] = kk
         
 
