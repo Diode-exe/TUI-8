@@ -94,6 +94,16 @@ class Chip8:
                 self.VF = True
             else:
                 self.VF = False
+        elif (opcode & 0xF00F) == 0x8006:
+            x = opcode & 0x0F00
+            x = x >> 1
+            lsb = x & 1
+            if lsb == 1:
+                self.VF = True
+            else:
+                self.VF = False
+            self.V[x] /= 2
+
 def main():
     chip8 = Chip8()
     chip8.decode(0x00E0)
