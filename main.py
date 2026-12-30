@@ -96,7 +96,8 @@ class Chip8:
                 self.VF = False
         elif (opcode & 0xF00F) == 0x8006:
             x = opcode & 0x0F00
-            x = x >> 1
+            xl = x >> 1 # random quick variable
+            self.V[x] = xl
             lsb = x & 1
             if lsb == 1:
                 self.VF = True
