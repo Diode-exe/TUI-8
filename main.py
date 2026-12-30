@@ -86,6 +86,14 @@ class Chip8:
             else:
                 self.VF = False
                 self.V[x] = result
+        elif (opcode & 0xF00F) == 0x8005:
+            x = opcode & 0x0F00
+            y = opcode & 0x00F0
+            self.V[x] = self.V[x] - self.V[y]
+            if self.V[x] > self.V[y]:
+                self.VF = True
+            else:
+                self.VF = False
 def main():
     chip8 = Chip8()
     chip8.decode(0x00E0)
