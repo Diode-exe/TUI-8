@@ -1,4 +1,5 @@
 import random
+import shutil
 
 class Chip8:
     def __init__(self):
@@ -15,7 +16,7 @@ class Chip8:
         self.rom = []
         self.keys = {
         }
-        
+
         self.font_set = [
             0xF0, 0x90, 0x90, 0x90, 0xF0, # 0
             0x20, 0x60, 0x20, 0x20, 0x70, # 1
@@ -238,7 +239,11 @@ class Chip8:
             rom = f.read()
             for i, byte in enumerate(rom):
                 self.memory[0x200 + i] = byte
+
 def main():
+    if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
+        print("Terminal size too small for CHIP-8 display")
+        return
     chip8 = Chip8()
     chip8.load("PONG.ch8")
     while True:
