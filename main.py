@@ -66,7 +66,9 @@ class Chip8:
         elif (opcode & 0xF000) == 0x7000:
             x = (opcode & 0x0F00) >> 8
             kk = opcode & 0x00FF
-            self.V[x] += kk
+            res = self.V[x] + kk
+            res &= 0xFF
+            self.V[x] = res
         elif (opcode & 0xF00F) == 0x8000:
             x = (opcode & 0x0F00) >> 8
             y = (opcode & 0x00F0) >> 4
@@ -74,24 +76,18 @@ class Chip8:
         elif (opcode & 0xF00F) == 0x8001:
             x = (opcode & 0x0F00) >> 8
             y = (opcode & 0x00F0) >> 4
-            if self.V[x] or self.V[y]:
-                self.V[x] = 1
-            else:
-                self.V[x] = 0
+            self.V[x] |= self.V[y]
+            self.V[x] &= 0xFF
         elif (opcode & 0xF00F) == 0x8002:
             x = (opcode & 0x0F00) >> 8
             y = (opcode & 0x00F0) >> 4
-            if self.V[x] == self.V[y]:
-                self.V[x] = 1
-            else:
-                self.V[x] = 0
+            self.V[x] &= self.V[y]
+            self.V[x] &= 0xFF
         elif (opcode & 0xF00F) == 0x8003:
             x = (opcode & 0x0F00) >> 8
             y = (opcode & 0x00F0) >> 4
-            if self.V[x] ^ self.V[y]:
-                self.V[x] = 1
-            else:
-                self.V[x] = 0
+            self.V[x] ^= self.V[y]
+            self.V[x] &= 0xFF
         elif (opcode & 0xF00F) == 0x8004:
             x = (opcode & 0x0F00) >> 8
             y = (opcode & 0x00F0) >> 4
@@ -105,21 +101,17 @@ class Chip8:
         elif (opcode & 0xF00F) == 0x8005:
             x = (opcode & 0x0F00) >> 8
             y = (opcode & 0x00F0) >> 4
-            self.V[x] = self.V[x] - self.V[y]
+            res = self.V[x] - self.V[y]
             if self.V[x] > self.V[y]:
                 self.V[15] = 1
             else:
                 self.V[15] = 0
+            self.V[x] = res & 0xFF
         elif (opcode & 0xF00F) == 0x8006:
             x = (opcode & 0x0F00) >> 8
-            xl = x >> 1 # random quick variable
-            self.V[x] = xl
-            lsb = x & 1
-            if lsb == 1:
-                self.V[15] = 1
-            else:
-                self.V[15] = 0
-            self.V[x] //= 2
+            value = self.V[x]
+            self.V[x] = value >> 1
+            self.V[15] = value & 1
         elif (opcode & 0xF00F) == 0x8007:
             x = (opcode & 0x0F00) >> 8
             y = (opcode & 0x00F0) >> 4
@@ -136,11 +128,11 @@ class Chip8:
                 self.V[15] = 1
             else:
                 self.V[15] = 0
-            self.V[x] *= 2
-        elif (opcode & 0xF000) == 0x9000:
+            self.V[x] = (self.V[x] * 2) & 0xFF
+        elif (opcode & 0xF00F) == 0x9000:
             x = (opcode & 0x0F00) >> 8
             y = (opcode & 0x00F0) >> 4
-            if x != y:
+            if self.V[x] != self.V[y]:
                 self.pc += 2
         elif (opcode & 0xF000) == 0xA000:
             nnn = opcode & 0x0FFF
@@ -152,10 +144,7 @@ class Chip8:
             x = (opcode & 0x0F00) >> 8
             kk = opcode & 0x00FF
             r = random.randrange(0, 256)
-            if kk == r:
-                self.V[x] = 1
-            else:
-                self.V[x] = 0
+            self.V[x] = kk & r
         elif (opcode & 0xF000) == 0xD000:
             x = (opcode & 0x0F00) >> 8
             y = (opcode & 0x00F0) >> 4
