@@ -112,7 +112,19 @@ class Chip8:
             else:
                 self.VF = False
             self.V[x] = self.V[y] - self.V[x]
-
+        elif (opcode & 0xF00F) == 0x800E:
+            bit_width = 8
+            msb = (self.V[x] >> (bit_width - 1)) & 1
+            if msb:
+                self.VF = True
+            else:
+                self.VF = False
+            self.V[x] *= 2
+        elif (opcode & 0xF000) == 0x9000:
+            x = opcode & 0x0F00
+            y = opcode & 0x00F0
+            if x != y:
+                self.pc += 2
 
 def main():
     chip8 = Chip8()
