@@ -24,6 +24,7 @@ class Chip8:
         self.draw_flag = False
         self.waiting_for_key = False
         self.where_store_key = None # this is used when we wait on a keypress and store it
+        self.opcode = 0
 
         self.keys = {
             keyboard.KeyCode.from_char('1'): 0x1, keyboard.KeyCode.from_char('2'): 0x2, keyboard.KeyCode.from_char('3'): 0x3, keyboard.KeyCode.from_char('4'): 0xC,
@@ -79,6 +80,7 @@ class Chip8:
                     self.waiting_for_key = False
                     self.V[self.where_store_key] = key
         opcode = (self.memory[self.pc] << 8) | self.memory[self.pc + 1]
+        self.opcode = opcode # we just want to expose it to other functions and stuff
         self.pc += 2
         # print(f"{opcode:04X}")
         if opcode & 0xFFFF == 0x00E0:
@@ -273,6 +275,7 @@ class Chip8:
 
     def draw(self):
         frame = '\n'.join(''.join('█' if pixel else ' ' for pixel in row) for row in self.screen)
+        frame += f"Current opcode: {self.opcode:04X}"
         print('\x1b[H' + frame, end='', flush=True)
 
     def load(self, filename):
