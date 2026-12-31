@@ -27,10 +27,14 @@ class Chip8:
         self.opcode = 0
 
         self.keys = {
-            keyboard.KeyCode.from_char('1'): 0x1, keyboard.KeyCode.from_char('2'): 0x2, keyboard.KeyCode.from_char('3'): 0x3, keyboard.KeyCode.from_char('4'): 0xC,
-            keyboard.KeyCode.from_char('q'): 0x4, keyboard.KeyCode.from_char('w'): 0x5, keyboard.KeyCode.from_char('e'): 0x6, keyboard.KeyCode.from_char('r'): 0xD,
-            keyboard.KeyCode.from_char('a'): 0x7, keyboard.KeyCode.from_char('s'): 0x8, keyboard.KeyCode.from_char('d'): 0x9, keyboard.KeyCode.from_char('f'): 0xE,
-            keyboard.KeyCode.from_char('z'): 0xA, keyboard.KeyCode.from_char('x'): 0x0, keyboard.KeyCode.from_char('c'): 0xB, keyboard.KeyCode.from_char('v'): 0xF,
+            keyboard.KeyCode.from_char('1'): 0x1, keyboard.KeyCode.from_char('2'): 0x2,
+            keyboard.KeyCode.from_char('3'): 0x3, keyboard.KeyCode.from_char('4'): 0xC,
+            keyboard.KeyCode.from_char('q'): 0x4, keyboard.KeyCode.from_char('w'): 0x5,
+            keyboard.KeyCode.from_char('e'): 0x6, keyboard.KeyCode.from_char('r'): 0xD,
+            keyboard.KeyCode.from_char('a'): 0x7, keyboard.KeyCode.from_char('s'): 0x8,
+            keyboard.KeyCode.from_char('d'): 0x9, keyboard.KeyCode.from_char('f'): 0xE,
+            keyboard.KeyCode.from_char('z'): 0xA, keyboard.KeyCode.from_char('x'): 0x0,
+            keyboard.KeyCode.from_char('c'): 0xB, keyboard.KeyCode.from_char('v'): 0xF,
         }
 
         self.font_set = [
