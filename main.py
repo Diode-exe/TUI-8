@@ -210,7 +210,6 @@ class Chip8:
             x = (opcode & 0x0F00) >> 8
             self.I += self.V[x]
         elif (opcode & 0xF0FF) == 0xF029:
-            print("display stuff")
             x = (opcode & 0x0F00) >> 8
             self.I = self.V[x] * 5  # Each font sprite is 5 bytes
         elif (opcode & 0xF0FF) == 0xF033:
