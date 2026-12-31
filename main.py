@@ -1,7 +1,10 @@
 import random
 import shutil
 import time
+import sys
 from pynput import keyboard
+
+FRAME_TIME = 1.0 / 60.0  # 60 Hz frame (~16.67 ms)
 
 class Chip8:
     def __init__(self):
@@ -17,7 +20,9 @@ class Chip8:
         self.ST = 0
         self.rom = []
         self.held_keys = []
-        
+        self.frame_count = 0
+        self.draw_flag = False
+
         self.keys = {
             keyboard.KeyCode.from_char('1'): 0x1, keyboard.KeyCode.from_char('2'): 0x2, keyboard.KeyCode.from_char('3'): 0x3, keyboard.KeyCode.from_char('4'): 0xC,
             keyboard.KeyCode.from_char('q'): 0x4, keyboard.KeyCode.from_char('w'): 0x5, keyboard.KeyCode.from_char('e'): 0x6, keyboard.KeyCode.from_char('r'): 0xD,
@@ -204,6 +209,7 @@ class Chip8:
                     if pixel and self.screen[screen_y][screen_x]:
                         self.V[15] = 1
                     self.screen[screen_y][screen_x] ^= pixel
+            self.draw_flag = True
         elif (opcode & 0xF0FF) == 0xE09E:
             try:
                 print("keyboard stuff")
@@ -257,11 +263,6 @@ class Chip8:
                 self.V[i] = self.memory[self.I + i]
         else:
             print(f"Unknown opcode: {opcode:04X}")
-            
-        if self.DT > 0:
-            self.DT -= 1
-        if self.ST > 0:
-            self.ST -= 1
 
     def draw(self):
         frame = '\n'.join(''.join('█' if pixel else ' ' for pixel in row) for row in self.screen)
@@ -277,13 +278,26 @@ def main():
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
         print(f"Terminal size too small for CHIP-8 display. Must be at least 64x32. Current size: {shutil.get_terminal_size().columns}x{shutil.get_terminal_size().lines}")
         return
+    sys.stdout.write("\033[?25l\033[2J")
+    sys.stdout.flush()
     chip8 = Chip8()
     listener = keyboard.Listener(on_press=chip8.on_press, on_release=chip8.on_release)
     listener.start()
     chip8.load("PONG.ch8")
     while True:
-        chip8.decode()
-        chip8.draw()
+        frame_start = time.perf_counter()
+        for _ in range(9):
+            chip8.decode()
+        if chip8.DT > 0:
+            chip8.DT -= 1
+        if chip8.ST > 0:
+            chip8.ST -= 1
+        if chip8.draw_flag:
+            chip8.draw()
+        elapsed = time.perf_counter() - frame_start
+        remaining = FRAME_TIME - elapsed
+        if remaining > 0:
+            time.sleep(remaining)
 
 # if __name__ == "__main__":
 #     main()
