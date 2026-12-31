@@ -19,7 +19,7 @@ class Chip8:
         self.DT = 0
         self.ST = 0
         self.rom = []
-        self.held_keys = []
+        self.held_keys = set()
         self.frame_count = 0
         self.draw_flag = False
 
@@ -52,7 +52,7 @@ class Chip8:
             self.memory[i] = byte
 
     def on_press(self, key):
-        self.held_keys.append(key)
+        self.held_keys.add(key)
 
     def on_release(self, key):
         if key in self.held_keys:
