@@ -6,6 +6,7 @@ class Chip8:
         self.stack = [0] * 16
         self.V = [0] * 16
         self.VF = False
+        self.I  = 0
 
     def decode(self, opcode):
         # match opcode:
@@ -125,7 +126,12 @@ class Chip8:
             y = opcode & 0x00F0
             if x != y:
                 self.pc += 2
-
+        elif (opcode & 0xF000) == 0xA000:
+            nnn = opcode & 0x0FFF
+            self.I = nnn
+        elif (opcode & 0xF000) == 0xB000:
+            nnn = opcode & 0x0FFF
+            self.pc = self.V[0] + nnn
 def main():
     chip8 = Chip8()
     chip8.decode(0x00E0)
