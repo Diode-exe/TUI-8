@@ -1,5 +1,6 @@
 import random
 import shutil
+from pynput import keyboard
 
 class Chip8:
     def __init__(self):
@@ -14,7 +15,15 @@ class Chip8:
         self.DT = 0
         self.ST = 0
         self.rom = []
+        self.held_keys = []
+        
         self.keys = {
+            keyboard.Key.up: 0x1,
+            keyboard.Key.down: 0x2,
+            keyboard.Key.left: 0x3,
+            keyboard.Key.right: 0x4,
+            keyboard.Key.space: 0x5,
+            keyboard.Key.enter: 0x6
         }
 
         self.font_set = [
@@ -37,6 +46,14 @@ class Chip8:
         ]
         for i, byte in enumerate(self.font_set):
             self.memory[i] = byte
+
+    def on_press(self, key):
+        self.held_keys.add(key)
+
+    def on_release(self, key):
+        self.held_keys.discard(key)
+        if key == keyboard.Key.esc:
+            return False  # Stop listener
 
     def decode(self):
         # match opcode:
@@ -189,7 +206,10 @@ class Chip8:
                     self.screen[screen_y][screen_x] ^= pixel
         elif (opcode & 0xF0FF) == 0xE09E:
             print("keyboard stuff")
-            # pass # i haven't figured out the keyboard yet
+            x = (opcode & 0x0F00) >> 8
+            for index, key in enumerate(self.held_keys):
+                if self.V[x] == self.keys[key]:
+                    self.pc += 2
         elif (opcode & 0xF0FF) == 0xE0A1:
             print("more keyboard stuff")
             # pass # i haven't figured out the keyboard yet
@@ -244,6 +264,8 @@ def main():
         print(f"Terminal size too small for CHIP-8 display. Must be at least 64x32. Current size: {shutil.get_terminal_size().columns}x{shutil.get_terminal_size().lines}")
         return
     chip8 = Chip8()
+    listener = keyboard.Listener(on_press=chip8.on_press, on_release=chip8.on_release)
+    listener.start()
     chip8.load("PONG.ch8")
     while True:
         chip8.decode()
