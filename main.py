@@ -10,6 +10,7 @@ class Chip8:
         self.V = [0] * 16
         self.VF = False
         self.I  = 0
+        self.DT = 0
         self.keys = {
         }
 
@@ -159,7 +160,27 @@ class Chip8:
             pass # i haven't figured out the keyboard yet
         elif (opcode & 0xF0FF) == 0xE0A1:
             pass # i haven't figured out the keyboard yet
-            
+        elif (opcode & 0xF0FF) == 0xF007:
+            x = opcode & 0x0F00
+            self.V[x] = self.DT
+        elif (opcode & 0xF0FF) == 0xF00A:
+            x = opcode & 0x0F00
+            # still no keyboard
+        elif (opcode & 0xF0FF) == 0xF015:
+            x = opcode & 0x0F00
+            self.DT = self.V[x]
+        elif (opcode & 0xF0FF) == 0xF018:
+            x = opcode & 0x0F00
+            self.ST = self.V[x]
+        elif (opcode & 0xF0FF) == 0xF01E:
+            x = opcode & 0x0F00
+            self.I += self.V[x]
+        elif (opcode & 0xF0FF) == 0xF029:
+            pass # no full display
+        elif (opcode & 0xF0FF) == 0xF033:
+            x = opcode & 0x0F00
+            num = self.V[x]
+            self.memory[self.I] = num[0]
 def main():
     chip8 = Chip8()
     chip8.decode(0x00E0)
