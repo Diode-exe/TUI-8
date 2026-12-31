@@ -48,10 +48,11 @@ class Chip8:
             self.memory[i] = byte
 
     def on_press(self, key):
-        self.held_keys.add(key)
+        self.held_keys.append(key)
 
     def on_release(self, key):
-        self.held_keys.discard(key)
+        if key in self.held_keys:
+            self.held_keys.remove(key)
         if key == keyboard.Key.esc:
             return False  # Stop listener
 
