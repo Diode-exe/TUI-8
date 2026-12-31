@@ -49,52 +49,52 @@ class Chip8:
             nn = opcode & 0x00FF
             if self.V[x] == nn:
                 self.pc += 2
-        elif (opcode & 0xF000) == 0x3000:
+        elif (opcode & 0xF000) == 0x4000:
             x = (opcode & 0x0F00) >> 8
             nn = opcode & 0x00FF
             if self.V[x] != nn:
                 self.pc += 2
-        elif (opcode & 0xF00F) == 0x5000:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0  >> 4
+        elif (opcode & 0xF00F) == 0x5000 and (opcode & 0x000F) == 0x0:
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
             if self.V[x] == self.V[y]:
                 self.pc += 2
         elif (opcode & 0xF000) == 0x6000:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             kk = opcode & 0x00FF
             self.V[x] = kk
         elif (opcode & 0xF000) == 0x7000:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             kk = opcode & 0x00FF
             self.V[x] += kk
         elif (opcode & 0xF00F) == 0x8000:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0 >> 4
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
             self.V[x] = self.V[y]
         elif (opcode & 0xF00F) == 0x8001:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0 >> 4
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
             if self.V[x] or self.V[y]:
                 self.V[x] = 1
             else:
                 self.V[x] = 0
         elif (opcode & 0xF00F) == 0x8002:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0 >> 4
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
             if self.V[x] == self.V[y]:
                 self.V[x] = 1
             else:
                 self.V[x] = 0
         elif (opcode & 0xF00F) == 0x8003:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0 >> 4
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
             if self.V[x] ^ self.V[y]:
                 self.V[x] = 1
             else:
                 self.V[x] = 0
         elif (opcode & 0xF00F) == 0x8004:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0 >> 4
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
             result = self.V[x] + self.V[y]
             if result > 255:
                 self.V[15] = 1
@@ -103,15 +103,15 @@ class Chip8:
                 self.V[15] = 0
                 self.V[x] = result
         elif (opcode & 0xF00F) == 0x8005:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0 >> 4
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
             self.V[x] = self.V[x] - self.V[y]
             if self.V[x] > self.V[y]:
                 self.V[15] = 1
             else:
                 self.V[15] = 0
         elif (opcode & 0xF00F) == 0x8006:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             xl = x >> 1 # random quick variable
             self.V[x] = xl
             lsb = x & 1
@@ -121,14 +121,15 @@ class Chip8:
                 self.V[15] = 0
             self.V[x] //= 2
         elif (opcode & 0xF00F) == 0x8007:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0 >> 4
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
             if self.V[y] > self.V[x]:
                 self.V[15] = 1
             else:
                 self.V[15] = 0
             self.V[x] = self.V[y] - self.V[x]
         elif (opcode & 0xF00F) == 0x800E:
+            x = (opcode & 0x0F00) >> 8
             bit_width = 8
             msb = (self.V[x] >> (bit_width - 1)) & 1
             if msb:
@@ -137,8 +138,8 @@ class Chip8:
                 self.V[15] = 0
             self.V[x] *= 2
         elif (opcode & 0xF000) == 0x9000:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0 >> 4
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
             if x != y:
                 self.pc += 2
         elif (opcode & 0xF000) == 0xA000:
@@ -148,7 +149,7 @@ class Chip8:
             nnn = opcode & 0x0FFF
             self.pc = self.V[0] + nnn
         elif (opcode & 0xF000) == 0xC000:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             kk = opcode & 0x00FF
             r = random.randrange(0, 256)
             if kk == r:
@@ -182,41 +183,41 @@ class Chip8:
             print("more keyboard stuff")
             # pass # i haven't figured out the keyboard yet
         elif (opcode & 0xF0FF) == 0xF007:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             self.V[x] = self.DT
         elif (opcode & 0xF0FF) == 0xF00A:
             print("yet keyboard stuff")
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             # still no keyboard
         elif (opcode & 0xF0FF) == 0xF015:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             self.DT = self.V[x]
         elif (opcode & 0xF0FF) == 0xF018:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             self.ST = self.V[x]
         elif (opcode & 0xF0FF) == 0xF01E:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             self.I += self.V[x]
         elif (opcode & 0xF0FF) == 0xF029:
             print("display stuff")
             x = (opcode & 0x0F00) >> 8
             self.I = self.V[x] * 5  # Each font sprite is 5 bytes
         elif (opcode & 0xF0FF) == 0xF033:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             num = self.V[x]
             self.memory[self.I] = num // 100
             self.memory[self.I + 1] = (num // 10) % 10
             self.memory[self.I + 2] = num % 10
         elif (opcode & 0xF0FF) == 0xF055:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             for i in range(x + 1):
                 self.memory[self.I + i] = self.V[i]
         elif (opcode & 0xF0FF) == 0xF065:
-            x = opcode & 0x0F00 >> 8
+            x = (opcode & 0x0F00) >> 8
             for i in range(x + 1):
                 self.V[i] = self.memory[self.I + i]
         else:
-            print(f"Unknown opcode: {opcode}")
+            print(f"Unknown opcode: {opcode:04X}")
 
     def draw(self):
         frame = '\n'.join(''.join(str(pixel) for pixel in row) for row in self.screen)
