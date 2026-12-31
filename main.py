@@ -231,7 +231,7 @@ class Chip8:
             print(f"Unknown opcode: {opcode:04X}")
 
     def draw(self):
-        frame = '\n'.join(''.join(str(pixel) for pixel in row) for row in self.screen)
+        frame = '\n'.join(''.join('█' if pixel else ' ' for pixel in row) for row in self.screen)
         print('\x1b[H' + frame, end='', flush=True)
 
     def load(self, filename):
@@ -242,7 +242,7 @@ class Chip8:
 
 def main():
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
-        print("Terminal size too small for CHIP-8 display")
+        print(f"Terminal size too small for CHIP-8 display. Must be at least 64x32. Current size: {shutil.get_terminal_size().columns}x{shutil.get_terminal_size().lines}")
         return
     chip8 = Chip8()
     chip8.load("PONG.ch8")
