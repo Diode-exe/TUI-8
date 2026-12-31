@@ -22,6 +22,8 @@ class Chip8:
         self.held_keys = set()
         self.frame_count = 0
         self.draw_flag = False
+        self.waiting_for_key = False
+        self.where_store_key = None # this is used when we wait on a keypress and store it
 
         self.keys = {
             keyboard.KeyCode.from_char('1'): 0x1, keyboard.KeyCode.from_char('2'): 0x2, keyboard.KeyCode.from_char('3'): 0x3, keyboard.KeyCode.from_char('4'): 0xC,
@@ -71,6 +73,11 @@ class Chip8:
         #         self.sp -= 1
         #     case 1 << address:
         #         self.pc = address
+        while self.waiting_for_key:
+            for i, key in enumerate(self.held_keys):
+                if i:
+                    self.waiting_for_key = False
+                    self.V[self.where_store_key] = key
         opcode = (self.memory[self.pc] << 8) | self.memory[self.pc + 1]
         self.pc += 2
         # print(f"{opcode:04X}")
@@ -212,7 +219,7 @@ class Chip8:
             self.draw_flag = True
         elif (opcode & 0xF0FF) == 0xE09E:
             try:
-                print("keyboard stuff")
+                # print("keyboard stuff")
                 x = (opcode & 0x0F00) >> 8
                 for index, key in enumerate(self.held_keys):
                     if self.V[x] == self.keys[key]:
@@ -233,8 +240,8 @@ class Chip8:
             self.V[x] = self.DT
         elif (opcode & 0xF0FF) == 0xF00A:
             print("yet keyboard stuff")
-            x = (opcode & 0x0F00) >> 8
-            # still no keyboard
+            self.where_store_key = (opcode & 0x0F00) >> 8
+            self.waiting_for_key = True
         elif (opcode & 0xF0FF) == 0xF015:
             x = (opcode & 0x0F00) >> 8
             self.DT = self.V[x]
