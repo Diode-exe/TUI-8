@@ -28,7 +28,7 @@ class Chip8:
         #         self.pc = address
         opcode = (self.memory[self.pc] << 8) | self.memory[self.pc + 1]
         self.pc += 2
-        print(f"{opcode:04X}")
+        # print(f"{opcode:04X}")
         if opcode & 0xFFFF == 0x00E0:
             for y in range(32):
                 for x in range(64):
@@ -189,7 +189,7 @@ class Chip8:
         elif (opcode & 0xF0FF) == 0xF029:
             print("display stuff")
             
-            pass # no full display
+            # pass # no full display
         elif (opcode & 0xF0FF) == 0xF033:
             x = opcode & 0x0F00 >> 8
             num = self.V[x]
@@ -208,9 +208,9 @@ class Chip8:
             print(f"Unknown opcode: {opcode}")
                 
     def draw(self):
-        for x in range(self.screen):
-            for y in range(self.screen):
-                print(self.screen[x][y])
+        for x, _ in enumerate(self.screen):
+            for y, _ in enumerate(self.screen):
+                print(self.screen[x][y], end='')
                 
     def load(self, filename):
         with open(filename, "rb") as f:
@@ -222,6 +222,7 @@ def main():
     chip8.load("PONG.ch8")
     while True:
         chip8.decode()
+        chip8.draw()
         
 # if __name__ == "__main__":
 #     main()
