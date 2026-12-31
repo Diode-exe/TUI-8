@@ -248,6 +248,11 @@ class Chip8:
                 self.V[i] = self.memory[self.I + i]
         else:
             print(f"Unknown opcode: {opcode:04X}")
+            
+        if self.DT > 0:
+            self.DT -= 1
+        if self.ST > 0:
+            self.ST -= 1
 
     def draw(self):
         frame = '\n'.join(''.join('█' if pixel else ' ' for pixel in row) for row in self.screen)
