@@ -227,7 +227,7 @@ class Chip8:
             try:
                 # print("keyboard stuff")
                 x = (opcode & 0x0F00) >> 8
-                for index, key in enumerate(self.held_keys):
+                for _, key in enumerate(self.held_keys):
                     if self.V[x] == self.keys[key]:
                         self.pc += 2
             except KeyError:
@@ -236,7 +236,7 @@ class Chip8:
             try:
                 # print("more keyboard stuff")
                 x = (opcode & 0x0F00) >> 8
-                for index, key in enumerate(self.held_keys):
+                for _, key in enumerate(self.held_keys):
                     if self.V[x] != self.keys[key]:
                         self.pc += 2
             except KeyError:
