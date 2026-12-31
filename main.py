@@ -1,12 +1,17 @@
+import random
+
 class Chip8:
     def __init__(self):
         self.screen = [[0] * 64 for _ in range(32)]
         self.pc = 0
         self.sp = 0
         self.stack = [0] * 16
+        self.memory = [0] * 4096
         self.V = [0] * 16
         self.VF = False
         self.I  = 0
+        self.keys = {
+        }
 
     def decode(self, opcode):
         # match opcode:
@@ -132,6 +137,29 @@ class Chip8:
         elif (opcode & 0xF000) == 0xB000:
             nnn = opcode & 0x0FFF
             self.pc = self.V[0] + nnn
+        elif (opcode & 0xF000) == 0xC000:
+            x = opcode & 0x0F00
+            kk = opcode & 0x00FF
+            r = random.randrange(0, 255)
+            if bytes(kk) == bytes(r):
+                self.V[x] = 1
+            else:
+                self.V[x] = 0
+        elif (opcode & 0xF000) == 0xD000:
+            x = opcode & 0x0F00
+            y = opcode & 0x00F0
+            nibble = opcode & 0x000F
+            keep_setting_vf = True
+            for i in range(self.memory[self.I], nibble):
+                self.screen[x][y] = self.memory[self.I]
+                if self.screen[x][y] ^ i and keep_setting_vf:
+                    self.VF = True
+                    keep_setting_vf = False
+        elif (opcode & 0xF0FF) == 0xE09E:
+            pass # i haven't figured out the keyboard yet
+        elif (opcode & 0xF0FF) == 0xE0A1:
+            pass # i haven't figured out the keyboard yet
+            
 def main():
     chip8 = Chip8()
     chip8.decode(0x00E0)
