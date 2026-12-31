@@ -1,5 +1,6 @@
 import random
 import shutil
+import time
 from pynput import keyboard
 
 class Chip8:
@@ -18,12 +19,10 @@ class Chip8:
         self.held_keys = []
         
         self.keys = {
-            keyboard.Key.up: 0x1,
-            keyboard.Key.down: 0x2,
-            keyboard.Key.left: 0x3,
-            keyboard.Key.right: 0x4,
-            keyboard.Key.space: 0x5,
-            keyboard.Key.enter: 0x6
+            keyboard.KeyCode.from_char('1'): 0x1, keyboard.KeyCode.from_char('2'): 0x2, keyboard.KeyCode.from_char('3'): 0x3, keyboard.KeyCode.from_char('4'): 0xC,
+            keyboard.KeyCode.from_char('q'): 0x4, keyboard.KeyCode.from_char('w'): 0x5, keyboard.KeyCode.from_char('e'): 0x6, keyboard.KeyCode.from_char('r'): 0xD,
+            keyboard.KeyCode.from_char('a'): 0x7, keyboard.KeyCode.from_char('s'): 0x8, keyboard.KeyCode.from_char('d'): 0x9, keyboard.KeyCode.from_char('f'): 0xE,
+            keyboard.KeyCode.from_char('z'): 0xA, keyboard.KeyCode.from_char('x'): 0x0, keyboard.KeyCode.from_char('c'): 0xB, keyboard.KeyCode.from_char('v'): 0xF,
         }
 
         self.font_set = [
@@ -206,14 +205,23 @@ class Chip8:
                         self.V[15] = 1
                     self.screen[screen_y][screen_x] ^= pixel
         elif (opcode & 0xF0FF) == 0xE09E:
-            print("keyboard stuff")
-            x = (opcode & 0x0F00) >> 8
-            for index, key in enumerate(self.held_keys):
-                if self.V[x] == self.keys[key]:
-                    self.pc += 2
+            try:
+                print("keyboard stuff")
+                x = (opcode & 0x0F00) >> 8
+                for index, key in enumerate(self.held_keys):
+                    if self.V[x] == self.keys[key]:
+                        self.pc += 2
+            except KeyError:
+                pass # user probably hit a key that isn't mapped
         elif (opcode & 0xF0FF) == 0xE0A1:
-            print("more keyboard stuff")
-            # pass # i haven't figured out the keyboard yet
+            try:
+                # print("more keyboard stuff")
+                x = (opcode & 0x0F00) >> 8
+                for index, key in enumerate(self.held_keys):
+                    if self.V[x] != self.keys[key]:
+                        self.pc += 2
+            except KeyError:
+                pass # user probably hit a key that isn't mapped
         elif (opcode & 0xF0FF) == 0xF007:
             x = (opcode & 0x0F00) >> 8
             self.V[x] = self.DT
