@@ -11,6 +11,7 @@ class Chip8:
         self.VF = False
         self.I  = 0
         self.DT = 0
+        self.ST = 0
         self.rom = []
         self.keys = {
         }
@@ -72,7 +73,7 @@ class Chip8:
             self.V[x] = self.V[y]
         elif (opcode & 0xF00F) == 0x8001:
             x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0
+            y = opcode & 0x00F0 >> 4
             if self.V[x] or self.V[y]:
                 self.V[x] = 1
             else:
@@ -96,44 +97,44 @@ class Chip8:
             y = opcode & 0x00F0 >> 4
             result = self.V[x] + self.V[y]
             if result > 255:
-                self.VF = True
+                self.V[15] = 1
                 self.V[x] = result & 0x00FF
             else:
-                self.VF = False
+                self.V[15] = 0
                 self.V[x] = result
         elif (opcode & 0xF00F) == 0x8005:
             x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0
+            y = opcode & 0x00F0 >> 4
             self.V[x] = self.V[x] - self.V[y]
             if self.V[x] > self.V[y]:
-                self.VF = True
+                self.V[15] = 1
             else:
-                self.VF = False
+                self.V[15] = 0
         elif (opcode & 0xF00F) == 0x8006:
             x = opcode & 0x0F00 >> 8
             xl = x >> 1 # random quick variable
             self.V[x] = xl
             lsb = x & 1
             if lsb == 1:
-                self.VF = True
+                self.V[15] = 1
             else:
-                self.VF = False
-            self.V[x] /= 2
+                self.V[15] = 0
+            self.V[x] //= 2
         elif (opcode & 0xF00F) == 0x8007:
             x = opcode & 0x0F00 >> 8
             y = opcode & 0x00F0 >> 4
             if self.V[y] > self.V[x]:
-                self.VF = True
+                self.V[15] = 1
             else:
-                self.VF = False
+                self.V[15] = 0
             self.V[x] = self.V[y] - self.V[x]
         elif (opcode & 0xF00F) == 0x800E:
             bit_width = 8
             msb = (self.V[x] >> (bit_width - 1)) & 1
             if msb:
-                self.VF = True
+                self.V[15] = 1
             else:
-                self.VF = False
+                self.V[15] = 0
             self.V[x] *= 2
         elif (opcode & 0xF000) == 0x9000:
             x = opcode & 0x0F00 >> 8
@@ -141,29 +142,39 @@ class Chip8:
             if x != y:
                 self.pc += 2
         elif (opcode & 0xF000) == 0xA000:
-            nnn = opcode & 0x0FFF >> 8
+            nnn = opcode & 0x0FFF
             self.I = nnn
         elif (opcode & 0xF000) == 0xB000:
-            nnn = opcode & 0x0FFF >> 8
+            nnn = opcode & 0x0FFF
             self.pc = self.V[0] + nnn
         elif (opcode & 0xF000) == 0xC000:
             x = opcode & 0x0F00 >> 8
             kk = opcode & 0x00FF
-            r = random.randrange(0, 255)
-            if bytes(kk) == bytes(r):
+            r = random.randrange(0, 256)
+            if kk == r:
                 self.V[x] = 1
             else:
                 self.V[x] = 0
         elif (opcode & 0xF000) == 0xD000:
-            x = opcode & 0x0F00 >> 8
-            y = opcode & 0x00F0 >> 4
+            x = (opcode & 0x0F00) >> 8
+            y = (opcode & 0x00F0) >> 4
+            start_x = self.V[x] % 64
+            start_y = self.V[y] % 32
+            self.V[15] = 0
             nibble = opcode & 0x000F
-            keep_setting_vf = True
-            for i in range(nibble):
-                self.screen[x][y] = self.memory[self.I + i]
-                if self.screen[x][y] ^ i and keep_setting_vf:
-                    self.VF = True
-                    keep_setting_vf = False
+            for row in range(nibble):
+                screen_y = start_y + row
+                if screen_y >= 32:
+                    break
+                sprite = self.memory[self.I + row]
+                for column in range(8):
+                    screen_x = start_x + column
+                    if screen_x >= 64:
+                        break
+                    pixel = (sprite >> (7 - column)) & 1
+                    if pixel and self.screen[screen_y][screen_x]:
+                        self.V[15] = 1
+                    self.screen[screen_y][screen_x] ^= pixel
         elif (opcode & 0xF0FF) == 0xE09E:
             print("keyboard stuff")
             # pass # i haven't figured out the keyboard yet
@@ -188,30 +199,29 @@ class Chip8:
             self.I += self.V[x]
         elif (opcode & 0xF0FF) == 0xF029:
             print("display stuff")
-            
-            # pass # no full display
+            x = (opcode & 0x0F00) >> 8
+            self.I = self.V[x] * 5  # Each font sprite is 5 bytes
         elif (opcode & 0xF0FF) == 0xF033:
             x = opcode & 0x0F00 >> 8
             num = self.V[x]
-            self.memory[self.I] = num[0]
-            self.memory[self.I + 1] = num[1]
-            self.memory[self.I + 2] = num[2]
+            self.memory[self.I] = num // 100
+            self.memory[self.I + 1] = (num // 10) % 10
+            self.memory[self.I + 2] = num % 10
         elif (opcode & 0xF0FF) == 0xF055:
             x = opcode & 0x0F00 >> 8
-            for i in range(x):
-                self.memory[self.I + i]
+            for i in range(x + 1):
+                self.memory[self.I + i] = self.V[i]
         elif (opcode & 0xF0FF) == 0xF065:
             x = opcode & 0x0F00 >> 8
-            for i in range(x):
+            for i in range(x + 1):
                 self.V[i] = self.memory[self.I + i]
         else:
             print(f"Unknown opcode: {opcode}")
-                
+
     def draw(self):
-        for x, _ in enumerate(self.screen):
-            for y, _ in enumerate(self.screen):
-                print(self.screen[x][y], end='')
-                
+        frame = '\n'.join(''.join(str(pixel) for pixel in row) for row in self.screen)
+        print('\x1b[H' + frame, end='', flush=True)
+
     def load(self, filename):
         with open(filename, "rb") as f:
             rom = f.read()
@@ -223,7 +233,7 @@ def main():
     while True:
         chip8.decode()
         chip8.draw()
-        
+
 # if __name__ == "__main__":
 #     main()
 main()
