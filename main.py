@@ -287,8 +287,7 @@ class Chip8:
             keys_temp = json.load(f)
             keys_temp = keys_temp["keys"] # no need to set an extra variable, we don't use these anywhere else
             for key, value in keys_temp.items():
-                self.keys += {keyboard.KeyCode.from_char(key): value}
-            sys.exit()
+                self.keys[keyboard.KeyCode.from_char(key)] = value
 
 def main():
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
