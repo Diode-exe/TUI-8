@@ -1,0 +1,3 @@
+echo Building project...
+nuitka --standalone main.py
+echo Build complete.
