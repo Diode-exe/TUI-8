@@ -2,6 +2,7 @@ import random
 import shutil
 import time
 import sys
+import json
 from pynput import keyboard
 
 FRAME_TIME = 1.0 / 60.0  # 60 Hz frame (~16.67 ms)
@@ -26,15 +27,8 @@ class Chip8:
         self.where_store_key = None # this is used when we wait on a keypress and store it
         self.opcode = 0
 
+        # populate this with populate_keys()
         self.keys = {
-            keyboard.KeyCode.from_char('1'): 0x1, keyboard.KeyCode.from_char('2'): 0x2,
-            keyboard.KeyCode.from_char('3'): 0x3, keyboard.KeyCode.from_char('4'): 0xC,
-            keyboard.KeyCode.from_char('q'): 0x4, keyboard.KeyCode.from_char('w'): 0x5,
-            keyboard.KeyCode.from_char('e'): 0x6, keyboard.KeyCode.from_char('r'): 0xD,
-            keyboard.KeyCode.from_char('a'): 0x7, keyboard.KeyCode.from_char('s'): 0x8,
-            keyboard.KeyCode.from_char('d'): 0x9, keyboard.KeyCode.from_char('f'): 0xE,
-            keyboard.KeyCode.from_char('z'): 0xA, keyboard.KeyCode.from_char('x'): 0x0,
-            keyboard.KeyCode.from_char('c'): 0xB, keyboard.KeyCode.from_char('v'): 0xF,
         }
 
         self.font_set = [
@@ -50,7 +44,7 @@ class Chip8:
             0xF0, 0x90, 0xF0, 0x10, 0xF0, # 9
             0xF0, 0x90, 0xF0, 0x90, 0x90, # A
             0xE0, 0x90, 0xE0, 0x90, 0xE0, # B
-            0xF0, 0x80, 0x80, 0x80, 0xF0, # C
+            0xF0, 0x80, 0x80, 0x80, 0xF0, # C``
             0xE0, 0x90, 0x90, 0x90, 0xE0, # D
             0xF0, 0x80, 0xF0, 0x80, 0xF0, # E
             0xF0, 0x80, 0xF0, 0x80, 0x80  # F
@@ -288,6 +282,16 @@ class Chip8:
             for i, byte in enumerate(rom):
                 self.memory[0x200 + i] = byte
 
+    def populate_keys(self):
+        with open("keys.json", "r") as f:
+            keys_temp = json.load(f)
+            print(f"keys_temp: {keys_temp}")
+            keys_temp = keys_temp["keys"] # no need to set an extra variable, we don't use these anywhere else
+            print(f"New keys_temp: {keys_temp}")
+            for key, value in keys_temp:
+                self.keys += {keyboard.KeyCode.from_char(key): value}
+            sys.exit()
+
 def main():
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
         print(f"Terminal size too small for CHIP-8 display. Must be at least 64x32. Current size: {shutil.get_terminal_size().columns}x{shutil.get_terminal_size().lines}")
@@ -295,6 +299,7 @@ def main():
     sys.stdout.write("\033[?25l\033[2J")
     sys.stdout.flush()
     chip8 = Chip8()
+    chip8.populate_keys()
     listener = keyboard.Listener(on_press=chip8.on_press, on_release=chip8.on_release)
     listener.start()
     chip8.load("PONG.ch8")
