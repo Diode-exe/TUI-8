@@ -288,7 +288,7 @@ class Chip8:
             print(f"keys_temp: {keys_temp}")
             keys_temp = keys_temp["keys"] # no need to set an extra variable, we don't use these anywhere else
             print(f"New keys_temp: {keys_temp}")
-            for key, value in keys_temp:
+            for key, value in keys_temp.items():
                 self.keys += {keyboard.KeyCode.from_char(key): value}
             sys.exit()
 
