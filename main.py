@@ -283,11 +283,9 @@ class Chip8:
                 self.memory[0x200 + i] = byte
 
     def populate_keys(self):
-        with open("keys.json", "r") as f:
+        with open("keys.json", "r", encoding="utf-8") as f:
             keys_temp = json.load(f)
-            print(f"keys_temp: {keys_temp}")
             keys_temp = keys_temp["keys"] # no need to set an extra variable, we don't use these anywhere else
-            print(f"New keys_temp: {keys_temp}")
             for key, value in keys_temp.items():
                 self.keys += {keyboard.KeyCode.from_char(key): value}
             sys.exit()
