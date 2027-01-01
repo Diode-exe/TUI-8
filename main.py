@@ -288,6 +288,8 @@ class Chip8:
             keys_temp = keys_temp["keys"] # no need to set an extra variable, we don't use these anywhere else
             for key, value in keys_temp.items():
                 self.keys[keyboard.KeyCode.from_char(key)] = value
+            # print(self.keys)
+            # sys.exit()
 
 def main():
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
@@ -302,7 +304,7 @@ def main():
     chip8.load("PONG.ch8")
     while True:
         frame_start = time.perf_counter()
-        for _ in range(9):
+        for _ in range(9): # do 9 instructions before doing anything else
             chip8.decode()
         if chip8.DT > 0:
             chip8.DT -= 1
@@ -310,6 +312,7 @@ def main():
             chip8.ST -= 1
         if chip8.draw_flag:
             chip8.draw()
+        # track how long the instructions took and then sleep for the remaining time
         elapsed = time.perf_counter() - frame_start
         remaining = FRAME_TIME - elapsed
         if remaining > 0:
