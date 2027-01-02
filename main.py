@@ -27,6 +27,7 @@ class Chip8:
         self.where_store_key = None # this is used when we wait on a keypress and store it
         self.opcode = 0
         self.filename = None
+        self.enter_key_pressed = False
 
         # Populate this with populate_keys().
         self.keys = {}
@@ -53,11 +54,15 @@ class Chip8:
             self.memory[i] = byte
 
     def on_press(self, key):
+        if key == keyboard.Key.enter:
+            self.enter_key_pressed = True
         chip_key = self.chip_key(key)
         if chip_key is not None:
             self.held_keys.add(chip_key)
 
     def on_release(self, key):
+        if key == keyboard.Key.enter:
+            self.enter_key_pressed = False
         chip_key = self.chip_key(key)
         if chip_key is not None:
             self.held_keys.discard(chip_key)
@@ -323,16 +328,18 @@ class Chip8:
                 self.keys[key.casefold()] = value
 
 def main():
+    chip8 = Chip8()
+    listener = keyboard.Listener(on_press=chip8.on_press, on_release=chip8.on_release)
+    listener.start()
+    # while keyboard.Key.enter not in chip8.held_keys:
+    #     time.sleep(0.1)
     filename = "PONG.ch8"
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
         print(f"Terminal size too small for CHIP-8 display. Must be at least 64x32. Current size: {shutil.get_terminal_size().columns}x{shutil.get_terminal_size().lines}")
         return
     sys.stdout.write("\033[?25l\033[2J")
     sys.stdout.flush()
-    chip8 = Chip8()
     chip8.populate_keys(filename)
-    listener = keyboard.Listener(on_press=chip8.on_press, on_release=chip8.on_release)
-    listener.start()
     chip8.load(filename)
     while True:
         frame_start = time.perf_counter()
