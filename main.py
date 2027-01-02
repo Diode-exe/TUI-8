@@ -287,11 +287,6 @@ class Chip8:
     def populate_keys(self, profile_to_load):
         with open("profiles.json", "r", encoding="utf-8") as f:
             profiles = json.load(f)
-            # goofy way of putting all the data together in a single "profile"
-            # the problem is that, when we extract the profile, because it's in a subvalue called "profile",
-            # for profile in... is actually getting the subvalues of profiles, which does not inherently equal
-            # "profile". It's easier to do it this way, because otherwise, we would have to do some hackery trickery with
-            # making sure they are grouped, and I don't want to do that.
             try:
                 for profile in profiles.values():
                     print(profile)
