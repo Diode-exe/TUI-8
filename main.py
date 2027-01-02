@@ -287,13 +287,21 @@ class Chip8:
     def populate_keys(self, profile_to_load):
         with open("profiles.json", "r", encoding="utf-8") as f:
             profiles = json.load(f)
-            for profile in profiles.values():
-                print(profile)
-                if profile["name"] == profile_to_load:
-                    configured_keys = profile["keys"]
-                else:
-                    configured_keys = None
-                    raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
+            # goofy way of putting all the data together in a single "profile"
+            # the problem is that, when we extract the profile, because it's in a subvalue called "profile",
+            # for profile in... is actually getting the subvalues of profiles, which does not inherently equal
+            # "profile". It's easier to do it this way, because otherwise, we would have to do some hackery trickery with
+            # making sure they are grouped, and I don't want to do that.
+            try:
+                for profile in profiles.values():
+                    print(profile)
+                    if profile["profile"]["name"] == profile_to_load:
+                        configured_keys = profile["profile"]["keys"]
+                    else:
+                        configured_keys = None
+                        raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
+            except KeyError as e:
+                print(f"Something is wrong with the JSON file, {e}")
             for key, value in configured_keys.items():
                 if not isinstance(key, str) or len(key) != 1:
                     raise ValueError(f"Invalid key in keys.json: {key!r}")
