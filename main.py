@@ -274,7 +274,7 @@ class Chip8:
     def draw(self):
         frame = '\n'.join(''.join('█' if pixel else ' ' for pixel in row) for row in self.screen)
         frame += f"Current opcode: {self.opcode:04X} "
-        frame += f"Held keys: {' '.join(str(key) for key in self.held_keys)}"
+        frame += f"Held keys: {' '.join(str(key) if key else ' ' for key in self.held_keys)}"
         print('\x1b[H' + frame, end='', flush=True)
         # print(self.held_keys)
 
