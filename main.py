@@ -27,9 +27,8 @@ class Chip8:
         self.where_store_key = None # this is used when we wait on a keypress and store it
         self.opcode = 0
 
-        # populate this with populate_keys()
-        self.keys = {
-        }
+        # Populate this with populate_keys().
+        self.keys = {}
 
         self.font_set = [
             0xF0, 0x90, 0x90, 0x90, 0xF0, # 0
@@ -53,13 +52,22 @@ class Chip8:
             self.memory[i] = byte
 
     def on_press(self, key):
-        self.held_keys.add(key)
+        chip_key = self.chip_key(key)
+        if chip_key is not None:
+            self.held_keys.add(chip_key)
 
     def on_release(self, key):
-        if key in self.held_keys:
-            self.held_keys.remove(key)
+        chip_key = self.chip_key(key)
+        if chip_key is not None:
+            self.held_keys.discard(chip_key)
         if key == keyboard.Key.esc:
             return False  # Stop listener
+
+    def chip_key(self, key):
+        char = getattr(key, "char", None)
+        if char is None:
+            return None
+        return self.keys.get(char.casefold())
 
     def decode(self):
         # match opcode:
@@ -72,11 +80,14 @@ class Chip8:
         #         self.sp -= 1
         #     case 1 << address:
         #         self.pc = address
-        while self.waiting_for_key:
-            for i, key in enumerate(self.held_keys):
-                if i:
-                    self.waiting_for_key = False
-                    self.V[self.where_store_key] = key
+        if self.waiting_for_key:
+            held_keys = tuple(self.held_keys)
+            if not held_keys:
+                return
+            self.waiting_for_key = False
+            self.V[self.where_store_key] = held_keys[0]
+            self.where_store_key = None
+            return
         opcode = (self.memory[self.pc] << 8) | self.memory[self.pc + 1]
         self.opcode = opcode # we just want to expose it to other functions and stuff
         self.pc += 2
@@ -218,28 +229,17 @@ class Chip8:
                     self.screen[screen_y][screen_x] ^= pixel
             self.draw_flag = True
         elif (opcode & 0xF0FF) == 0xE09E:
-            try:
-                # print("keyboard stuff")
-                x = (opcode & 0x0F00) >> 8
-                for _, key in enumerate(self.held_keys):
-                    if self.V[x] == self.keys[key]:
-                        self.pc += 2
-            except KeyError:
-                pass # user probably hit a key that isn't mapped
+            x = (opcode & 0x0F00) >> 8
+            if self.V[x] in self.held_keys:
+                self.pc += 2
         elif (opcode & 0xF0FF) == 0xE0A1:
-            try:
-                # print("more keyboard stuff")
-                x = (opcode & 0x0F00) >> 8
-                for _, key in enumerate(self.held_keys):
-                    if self.V[x] != self.keys[key]:
-                        self.pc += 2
-            except KeyError:
-                pass # user probably hit a key that isn't mapped
+            x = (opcode & 0x0F00) >> 8
+            if self.V[x] not in self.held_keys:
+                self.pc += 2
         elif (opcode & 0xF0FF) == 0xF007:
             x = (opcode & 0x0F00) >> 8
             self.V[x] = self.DT
         elif (opcode & 0xF0FF) == 0xF00A:
-            print("yet keyboard stuff")
             self.where_store_key = (opcode & 0x0F00) >> 8
             self.waiting_for_key = True
         elif (opcode & 0xF0FF) == 0xF015:
@@ -274,7 +274,7 @@ class Chip8:
     def draw(self):
         frame = '\n'.join(''.join('█' if pixel else ' ' for pixel in row) for row in self.screen)
         frame += f"Current opcode: {self.opcode:04X} "
-        frame += f"Held keys: {' '.join(str(key) if key else ' ' for key in self.held_keys)}"
+        frame += f"Held keys: {' '.join(f'{key:X}' for key in sorted(self.held_keys))}"
         print('\x1b[H' + frame, end='', flush=True)
         # print(self.held_keys)
 
@@ -286,12 +286,15 @@ class Chip8:
 
     def populate_keys(self):
         with open("keys.json", "r", encoding="utf-8") as f:
-            keys_temp = json.load(f)
-            keys_temp = keys_temp["keys"] # no need to set an extra variable, we don't use these anywhere else
-            for key, value in keys_temp.items():
-                self.keys[keyboard.KeyCode.from_char(key)] = value
-            # print(self.keys)
-            # sys.exit()
+            configured_keys = json.load(f)["keys"]
+            for key, value in configured_keys.items():
+                if not isinstance(key, str) or len(key) != 1:
+                    raise ValueError(f"Invalid key in keys.json: {key!r}")
+                if isinstance(value, str):
+                    value = int(value, 0)
+                if not isinstance(value, int) or not 0 <= value <= 0xF:
+                    raise ValueError(f"Invalid CHIP-8 key value for {key!r}: {value!r}")
+                self.keys[key.casefold()] = value
 
 def main():
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
@@ -320,6 +323,5 @@ def main():
         if remaining > 0:
             time.sleep(remaining)
 
-# if __name__ == "__main__":
-#     main()
-main()
+if __name__ == "__main__":
+    main()
