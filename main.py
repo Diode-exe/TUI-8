@@ -287,7 +287,7 @@ class Chip8:
     def populate_keys(self, profile_to_load):
         with open("profiles.json", "r", encoding="utf-8") as f:
             profiles = json.load(f)
-            for profile in profiles.items():
+            for profile in profiles.values():
                 print(profile)
                 if profile["name"] == profile_to_load:
                     configured_keys = profile["keys"]
