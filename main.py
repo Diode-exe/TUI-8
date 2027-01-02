@@ -286,15 +286,13 @@ class Chip8:
 
     def populate_keys(self, profile_to_load):
         with open("profiles.json", "r", encoding="utf-8") as f:
-            profiles = json.load(f)
+            data = json.load(f)
             try:
-                for profile in profiles.values():
+                profiles = data["profiles"]
+                for profile in profiles.keys():
                     print(profile)
-                    # can't use profile[0] because 0 is interpreted as a key
-                    profile_name = next(iter(profile.keys()))
-                    print(profile_name)
-                    if profile_name == profile_to_load:
-                        configured_keys = profile[profile_name]["keys"]
+                    if profile == profile_to_load:
+                        configured_keys = profile["keys"]
                     else:
                         configured_keys = None
                         raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
