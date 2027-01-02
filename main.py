@@ -293,9 +293,10 @@ class Chip8:
                     print(profile)
                     if profile == profile_to_load:
                         configured_keys = profile["keys"]
-                    else:
-                        configured_keys = None
-                        raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
+                        sys.exit()
+                    # else:
+                    #     configured_keys = None
+                    #     raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
             except KeyError as e:
                 print(f"Something is wrong with the JSON file, {e}")
                 sys.exit(1)
