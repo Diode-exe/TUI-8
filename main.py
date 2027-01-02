@@ -276,6 +276,7 @@ class Chip8:
         frame += f"Current opcode: {self.opcode:04X} "
         frame += f"Held keys: {' '.join(str(key) for key in self.held_keys)}"
         print('\x1b[H' + frame, end='', flush=True)
+        # print(self.held_keys)
 
     def load(self, filename):
         with open(filename, "rb") as f:
