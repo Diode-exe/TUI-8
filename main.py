@@ -26,6 +26,7 @@ class Chip8:
         self.waiting_for_key = False
         self.where_store_key = None # this is used when we wait on a keypress and store it
         self.opcode = 0
+        self.filename = None
 
         # Populate this with populate_keys().
         self.keys = {}
@@ -273,16 +274,22 @@ class Chip8:
 
     def draw(self):
         frame = '\n'.join(''.join('█' if pixel else ' ' for pixel in row) for row in self.screen)
-        frame += f"Current opcode: {self.opcode:04X} "
-        frame += f"Held keys: {' '.join(f'{key:X}' for key in sorted(self.held_keys))}"
+        frame += f" File: {self.filename} "
+        frame += f"Opcode: {self.opcode:04X} "
+        frame += f"Keys: {' '.join(f'{key:X}' for key in sorted(self.held_keys))}"
         print('\x1b[H' + frame, end='', flush=True)
         # print(self.held_keys)
 
     def load(self, filename):
-        with open(filename, "rb") as f:
-            rom = f.read()
-            for i, byte in enumerate(rom):
-                self.memory[0x200 + i] = byte
+        self.filename = filename
+        try:
+            with open(filename, "rb") as f:
+                rom = f.read()
+                for i, byte in enumerate(rom):
+                    self.memory[0x200 + i] = byte
+        except FileNotFoundError:
+            print(f"{filename} not found!")
+            sys.exit(1)
 
     def populate_keys(self, profile_to_load):
         with open("profiles.json", "r", encoding="utf-8") as f:
