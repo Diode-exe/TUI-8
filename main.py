@@ -290,10 +290,11 @@ class Chip8:
             try:
                 for profile in profiles.values():
                     print(profile)
-                    profile_name = profile[0]
+                    # can't use profile[0] because 0 is interpreted as a key
+                    profile_name = next(iter(profile.keys()))
                     print(profile_name)
                     if profile_name == profile_to_load:
-                        configured_keys = profile["keys"]
+                        configured_keys = profile[profile_name]["keys"]
                     else:
                         configured_keys = None
                         raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
@@ -312,7 +313,7 @@ class Chip8:
                 self.keys[key.casefold()] = value
 
 def main():
-    filename = "PONG.ch8"
+    filename = "TEST.ch8"
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
         print(f"Terminal size too small for CHIP-8 display. Must be at least 64x32. Current size: {shutil.get_terminal_size().columns}x{shutil.get_terminal_size().lines}")
         return
