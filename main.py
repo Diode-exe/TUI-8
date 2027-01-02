@@ -284,9 +284,16 @@ class Chip8:
             for i, byte in enumerate(rom):
                 self.memory[0x200 + i] = byte
 
-    def populate_keys(self):
-        with open("keys.json", "r", encoding="utf-8") as f:
-            configured_keys = json.load(f)["keys"]
+    def populate_keys(self, profile_to_load):
+        with open("profiles.json", "r", encoding="utf-8") as f:
+            profiles = json.load(f)
+            for profile in profiles.items():
+                print(profile)
+                if profile["name"] == profile_to_load:    
+                    configured_keys = profile["keys"]
+                else:
+                    configured_keys = None
+                    raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
             for key, value in configured_keys.items():
                 if not isinstance(key, str) or len(key) != 1:
                     raise ValueError(f"Invalid key in keys.json: {key!r}")
@@ -294,19 +301,20 @@ class Chip8:
                     value = int(value, 0)
                 if not isinstance(value, int) or not 0 <= value <= 0xF:
                     raise ValueError(f"Invalid CHIP-8 key value for {key!r}: {value!r}")
-                self.keys[key.casefold()] = value
+                self.keys[key.casefold()] = value                
 
 def main():
+    filename = "PONG.ch8"
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
         print(f"Terminal size too small for CHIP-8 display. Must be at least 64x32. Current size: {shutil.get_terminal_size().columns}x{shutil.get_terminal_size().lines}")
         return
     sys.stdout.write("\033[?25l\033[2J")
     sys.stdout.flush()
     chip8 = Chip8()
-    chip8.populate_keys()
+    chip8.populate_keys(filename)
     listener = keyboard.Listener(on_press=chip8.on_press, on_release=chip8.on_release)
     listener.start()
-    chip8.load("PONG.ch8")
+    chip8.load(filename)
     while True:
         frame_start = time.perf_counter()
         for _ in range(9): # do 9 instructions before doing anything else
