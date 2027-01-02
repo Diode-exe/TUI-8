@@ -314,7 +314,7 @@ class Chip8:
                 self.keys[key.casefold()] = value
 
 def main():
-    filename = "TEST.ch8"
+    filename = "PONG.ch8"
     if shutil.get_terminal_size().columns < 64 or shutil.get_terminal_size().lines < 32:
         print(f"Terminal size too small for CHIP-8 display. Must be at least 64x32. Current size: {shutil.get_terminal_size().columns}x{shutil.get_terminal_size().lines}")
         return
