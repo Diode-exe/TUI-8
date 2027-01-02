@@ -290,10 +290,7 @@ class Chip8:
             try:
                 profiles = data["profiles"]
                 for profile in profiles.items():
-                    print(profile)
-                    print(profile[0])
                     if profile[0] == profile_to_load:
-                        print(f"{profile[0]} matches {profile_to_load}")
                         configured_keys = profile[1]["keys"]
                         break
                 if not configured_keys:
