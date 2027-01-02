@@ -289,7 +289,7 @@ class Chip8:
             profiles = json.load(f)
             for profile in profiles.items():
                 print(profile)
-                if profile["name"] == profile_to_load:    
+                if profile["name"] == profile_to_load:
                     configured_keys = profile["keys"]
                 else:
                     configured_keys = None
@@ -301,7 +301,7 @@ class Chip8:
                     value = int(value, 0)
                 if not isinstance(value, int) or not 0 <= value <= 0xF:
                     raise ValueError(f"Invalid CHIP-8 key value for {key!r}: {value!r}")
-                self.keys[key.casefold()] = value                
+                self.keys[key.casefold()] = value
 
 def main():
     filename = "PONG.ch8"
