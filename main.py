@@ -289,14 +289,14 @@ class Chip8:
             data = json.load(f)
             try:
                 profiles = data["profiles"]
-                for profile in profiles.keys():
+                for profile in profiles.items():
                     print(profile)
-                    if profile == profile_to_load:
-                        configured_keys = profile["keys"]
+                    if profile[0] == profile_to_load:
+                        configured_keys = profile[1]["keys"]
                         sys.exit()
-                    # else:
-                    #     configured_keys = None
-                    #     raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
+                    else:
+                        configured_keys = None
+                        raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
             except KeyError as e:
                 print(f"Something is wrong with the JSON file, {e}")
                 sys.exit(1)
