@@ -291,7 +291,7 @@ class Chip8:
                 for profile in profiles.values():
                     print(profile)
                     profile_name = profile[0]
-                    # print(p)
+                    print(profile_name)
                     if profile_name == profile_to_load:
                         configured_keys = profile["keys"]
                     else:
@@ -299,6 +299,7 @@ class Chip8:
                         raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
             except KeyError as e:
                 print(f"Something is wrong with the JSON file, {e}")
+                sys.exit(1)
             except Exception as e: # pylint: disable=W0718
                 print(e)
             for key, value in configured_keys.items():
