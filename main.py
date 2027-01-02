@@ -294,13 +294,18 @@ class Chip8:
                         configured_keys = profile[1]["keys"]
                         break
                 if not configured_keys:
-                    # if configured_keys is None, what probably happened is that no profile matched
-                    raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles.")
+                    # this will trigger the UnboundLocalError and exit with msg about no matching profiles
+                    pass
             except KeyError as e:
                 print(f"Something is wrong with the JSON file, {e}")
                 sys.exit(1)
+            except UnboundLocalError:
+                # configured_keys is probably None, what probably happened is that no profile matched
+                print(f"Profile to load {profile_to_load} does not match any saved profiles.")
+                sys.exit(1)
             except Exception as e: # pylint: disable=W0718
-                print(e)
+                print(f"Unexpected error: {e}")
+                sys.exit(1)
             for key, value in configured_keys.items():
                 if not isinstance(key, str) or len(key) != 1:
                     raise ValueError(f"Invalid key in keys.json: {key!r}")
