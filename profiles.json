@@ -1,7 +1,6 @@
 {
     "profiles": {
-        "profile": {
-            "name": "PONG.ch8",
+        "PONG.ch8": {
             "keys": {
                 "1": "0x1",
                 "2": "0x2",

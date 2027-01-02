@@ -295,8 +295,8 @@ class Chip8:
             try:
                 for profile in profiles.values():
                     print(profile)
-                    if profile["profile"]["name"] == profile_to_load:
-                        configured_keys = profile["profile"]["keys"]
+                    if profile == profile_to_load:
+                        configured_keys = profile["keys"]
                     else:
                         configured_keys = None
                         raise ValueError(f"Profile to load {profile_to_load} does not match any saved profiles")
